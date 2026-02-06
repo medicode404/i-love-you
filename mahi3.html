@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Question for Mahi</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+    
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Lato', sans-serif;
+            overflow: hidden; /* Prevent scrollbars from moving buttons */
+        }
+        
+        h1, h2, .serif-font {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* Floating Hearts Animation */
+        .heart-bg {
+            position: absolute;
+            bottom: -50px;
+            background-color: transparent;
+            color: rgba(255, 182, 193, 0.6); /* Blush pink with opacity */
+            font-size: 1.5rem;
+            user-select: none;
+            animation: floatUp linear infinite;
+            z-index: 0;
+        }
+
+        /* Add to the existing CSS */
+#question-container .flex {
+    position: relative;
+    min-height: 120px; /* Give space for button movement */
+}
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) scale(0.5) rotate(0deg);
+                opacity: 0;
+            }
+            20% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(-110vh) scale(1.2) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Cursor blinking for typing effect */
+        .cursor::after {
+            content: '|';
+            animation: blink 1s step-start infinite;
+        }
+
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+
+        /* Smooth transitions */
+        .fade-enter {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 1s ease, transform 1s ease;
+        }
+        .fade-enter-active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Glassmorphism card */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.65);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-pink-50 text-pink-900 h-screen w-screen flex items-center justify-center relative selection:bg-pink-200">
+
+    <!-- Background Music -->
+    <!-- Using a royalty-free romantic track from Mixkit -->
+    <audio id="bg-music" loop>
+        <source src="https://assets.mixkit.co/music/preview/mixkit-sweet-dreams-piano-ambient-110.mp3" type="audio/mpeg">
+        Your browser does not support the audio element.
+    </audio>
+
+    <!-- Floating Hearts Container -->
+    <div id="hearts-container" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+
+    <!-- Main Content Card -->
+    <main class="glass-card z-10 w-full max-w-lg mx-4 p-8 md:p-12 rounded-3xl text-center relative transition-all duration-500 transform" id="main-card">
+        
+        <!-- Header / Intro -->
+        <div class="mb-8">
+            <div class="text-5xl mb-6 animate-pulse">💖</div>
+            <div id="typed-text" class="serif-font text-2xl md:text-3xl italic text-gray-700 min-h-[100px] leading-relaxed cursor"></div>
+        </div>
+
+        <!-- Countdown Timer (Bonus Feature) -->
+        <div id="timer-section" class="hidden mb-8">
+            <p class="text-xs uppercase tracking-widest text-pink-400 font-bold mb-2">Time We've Been In Love</p>
+            <div class="flex justify-center gap-4 font-serif text-gray-800">
+                <div class="flex flex-col">
+                    <span id="days" class="text-3xl font-bold">0</span>
+                    <span class="text-xs text-gray-500">Days</span>
+                </div>
+                <div class="text-2xl font-light">:</div>
+                <div class="flex flex-col">
+                    <span id="hours" class="text-3xl font-bold">0</span>
+                    <span class="text-xs text-gray-500">Hours</span>
+                </div>
+                <div class="text-2xl font-light">:</div>
+                <div class="flex flex-col">
+                    <span id="minutes" class="text-3xl font-bold">0</span>
+                    <span class="text-xs text-gray-500">Mins</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- The Question -->
+        <div id="question-container" class="hidden fade-enter">
+            <h2 class="text-4xl md:text-5xl font-bold mb-10 text-gray-800 serif-font">Will you marry me, Mahi?</h2>
+            
+            <div class="flex items-center justify-center gap-6 relative h-16">
+                <button id="btn-yes" class="px-10 py-3 bg-gradient-to-r from-pink-500 to-rose-500 text-white rounded-full text-xl font-bold shadow-lg hover:shadow-2xl hover:scale-105 transition-all duration-300 z-20">
+                    Yes 💍
+                </button>
+                
+                <button id="btn-no" class="px-10 py-3 bg-white border border-pink-200 text-gray-400 rounded-full text-xl font-bold shadow-sm transition-all duration-75 z-10">
+                    No
+                </button>
+            </div>
+        </div>
+
+        <!-- Success Message -->
+        <div id="success-container" class="hidden fade-enter">
+            <div class="text-6xl mb-6 animate-bounce">💍</div>
+            <h2 class="text-4xl md:text-5xl font-bold mb-4 text-gray-800 serif-font text-transparent bg-clip-text bg-gradient-to-r from-pink-500 to-yellow-500">
+                I love you forever, Mahi!
+            </h2>
+            <p class="text-lg text-gray-600 serif-font italic">Here's to our beautiful future together.</p>
+        </div>
+    </main>
+
+    <!-- Click Overlay to start audio -->
+    <div id="start-overlay" class="absolute inset-0 bg-pink-50/90 z-50 flex items-center justify-center cursor-pointer transition-opacity duration-700">
+        <div class="text-center p-6 rounded-2xl border-2 border-pink-200">
+            <p class="serif-font text-2xl text-gray-700 mb-2">For Mahi</p>
+            <p class="text-sm text-pink-400 uppercase tracking-widest">Tap anywhere to open</p>
+        </div>
+    </div>
+
+    <script>
+        // --- Configuration ---
+        // Change this date to when you first met or a special date
+        const startDate = new Date("2023-01-01T00:00:00"); 
+        const typingSpeed = 50; // ms per char
+        const message = "To my dearest Mahi... Every moment with you feels like a beautiful dream I never want to wake up from. You are my heart, my soul, and my everything.";
+
+        // --- DOM Elements ---
+        const startOverlay = document.getElementById('start-overlay');
+        const bgMusic = document.getElementById('bg-music');
+        const typedTextEl = document.getElementById('typed-text');
+        const questionContainer = document.getElementById('question-container');
+        const successContainer = document.getElementById('success-container');
+        const timerSection = document.getElementById('timer-section');
+        const btnYes = document.getElementById('btn-yes');
+        const btnNo = document.getElementById('btn-no');
+        const heartsContainer = document.getElementById('hearts-container');
+
+        // --- Audio Init ---
+        startOverlay.addEventListener('click', () => {
+            bgMusic.volume = 0.4; // Set reasonable volume
+            bgMusic.play().catch(e => console.log("Audio play failed (interaction needed):", e));
+            startOverlay.style.opacity = '0';
+            setTimeout(() => {
+                startOverlay.style.display = 'none';
+                startExperience();
+            }, 700);
+        });
+
+        // --- Logic ---
+        function startExperience() {
+            startTyping();
+            startTimer();
+            createFloatingHearts();
+        }
+
+        // 1. Typing Animation
+        function startTyping() {
+            let i = 0;
+            const typeInterval = setInterval(() => {
+                typedTextEl.textContent += message.charAt(i);
+                i++;
+                if (i >= message.length) {
+                    clearInterval(typeInterval);
+                    typedTextEl.classList.remove('cursor');
+                    showQuestion();
+                }
+            }, typingSpeed);
+        }
+
+        // 2. Show Question
+        function showQuestion() {
+            setTimeout(() => {
+                questionContainer.classList.remove('hidden');
+                questionContainer.classList.add('fade-enter-active');
+                timerSection.classList.remove('hidden');
+            }, 500);
+        }
+
+        // 3. Countdown Timer (Time since start date)
+        function startTimer() {
+            function update() {
+                const now = new Date();
+                const diff = now - startDate;
+                
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+
+                document.getElementById('days').innerText = days;
+                document.getElementById('hours').innerText = hours;
+                document.getElementById('minutes').innerText = minutes;
+            }
+            setInterval(update, 1000);
+            update(); // Initial call
+        }
+
+        // 4. Yes Button (Confetti & Success)
+        btnYes.addEventListener('click', () => {
+            questionContainer.style.display = 'none';
+            timerSection.style.display = 'none';
+            typedTextEl.style.display = 'none';
+            
+            successContainer.classList.remove('hidden');
+            successContainer.classList.add('fade-enter-active');
+
+            // Massive Confetti Burst
+            const duration = 3000;
+            const end = Date.now() + duration;
+
+            (function frame() {
+                confetti({
+                    particleCount: 5,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: ['#ff4d6d', '#ffd700', '#ffffff']
+                });
+                confetti({
+                    particleCount: 5,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: ['#ff4d6d', '#ffd700', '#ffffff']
+                });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+        });
+
+       // 5. No Button (Run away) - Modified to stay visible
+btnNo.addEventListener('mouseover', moveButton);
+btnNo.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    moveButton();
+});
+
+function moveButton() {
+    // Get the container dimensions
+    const container = btnNo.parentElement;
+    const containerRect = container.getBoundingClientRect();
+    
+    // Calculate max positions within the container
+    const maxX = containerRect.width - btnNo.offsetWidth - 20;
+    const maxY = containerRect.height - btnNo.offsetHeight - 20;
+    
+    // Generate random positions within container bounds
+    const x = Math.random() * maxX;
+    const y = Math.random() * maxY;
+    
+    // Use relative positioning within the container
+    btnNo.style.position = 'absolute';
+    btnNo.style.left = `${x}px`;
+    btnNo.style.top = `${y}px`;
+    
+    // Change text occasionally for fun
+    const texts = ["No", "Sure?", "Really?", "Think again!", "Please?", "Look behind you!", "Try again!", "Miss me?"];
+    btnNo.innerText = texts[Math.floor(Math.random() * texts.length)];
+    
+    // Ensure button remains clickable by bringing it to front
+    btnNo.style.zIndex = '30';
+}
+        // 6. Floating Hearts Background
+        function createFloatingHearts() {
+            const heartCount = 20; // Number of hearts
+            const symbols = ['❤️', '💖', '💗', '💕', '🌸'];
+
+            for (let i = 0; i < heartCount; i++) {
+                const heart = document.createElement('div');
+                heart.classList.add('heart-bg');
+                heart.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+                
+                // Random positioning and timing
+                heart.style.left = `${Math.random() * 100}vw`;
+                heart.style.animationDuration = `${Math.random() * 5 + 5}s`; // 5-10s duration
+                heart.style.animationDelay = `${Math.random() * 5}s`;
+                heart.style.fontSize = `${Math.random() * 1.5 + 0.5}rem`; // Random size
+                
+                heartsContainer.appendChild(heart);
+            }
+        }
+    </script>
+</body>
+</html>

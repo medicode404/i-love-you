@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Mahi</title>
+    <style>
+        :root {
+            --primary-color: #ff4d6d;
+            --secondary-color: #ff8fa3;
+            --bg-gradient: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);
+            --text-color: #590d22;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            width: 100%;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            background: var(--bg-gradient);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            text-align: center;
+            padding: 2rem;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            max-width: 90%;
+            width: 400px;
+            position: relative;
+            z-index: 10;
+            transition: transform 0.3s ease;
+        }
+
+        h1 {
+            color: var(--text-color);
+            margin-bottom: 1rem;
+            font-size: 1.8rem;
+        }
+
+        .heart {
+            font-size: 4rem;
+            display: inline-block;
+            animation: heartbeat 1.5s infinite;
+            margin: 1rem 0;
+        }
+
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            15% { transform: scale(1.3); }
+            30% { transform: scale(1); }
+            45% { transform: scale(1.15); }
+            60% { transform: scale(1); }
+        }
+
+        .message {
+            font-size: 1.2rem;
+            color: var(--text-color);
+            margin-bottom: 2rem;
+            line-height: 1.5;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            min-height: 60px;
+        }
+
+        button {
+            padding: 12px 24px;
+            font-size: 1rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            outline: none;
+        }
+
+        .btn-yes {
+            background-color: var(--primary-color);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 77, 109, 0.4);
+        }
+
+        .btn-yes:hover {
+            background-color: #d90429;
+            transform: scale(1.05);
+        }
+
+        .btn-no {
+            background-color: #e9ecef;
+            color: var(--text-color);
+            position: absolute; 
+            /* Initially relative, JS might move it */
+            position: relative;
+        }
+
+        .btn-no:hover {
+            background-color: #dee2e6;
+        }
+
+        /* Confetti elements */
+        .confetti {
+            position: absolute;
+            font-size: 1.5rem;
+            animation: fall linear forwards;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(720deg);
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .response-area {
+            margin-top: 1rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            min-height: 1.5rem;
+        }
+
+        @media (max-width: 480px) {
+            h1 { font-size: 1.5rem; }
+            .heart { font-size: 3rem; }
+            .container { padding: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="mainCard">
+        <div class="heart">❤️</div>
+        <h1>Dear Mahi!</h1>
+        <p class="message">I love you mahi will you be mine forever !</p>
+        
+        <div class="buttons">
+            <button class="btn-yes" id="yesBtn">Yes! 💍</button>
+            <button class="btn-no" id="noBtn">No 😢</button>
+        </div>
+        <div class="response-area" id="responseText"></div>
+    </div>
+
+    <script>
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        const mainCard = document.getElementById('mainCard');
+        const responseText = document.getElementById('responseText');
+        let noHoverCount = 0;
+
+        // Function to create confetti
+        function createConfetti(emoji = '❤️') {
+            const confetti = document.createElement('div');
+            confetti.classList.add('confetti');
+            confetti.innerText = emoji;
+            confetti.style.left = Math.random() * 100 + 'vw';
+            confetti.style.top = '-50px';
+            confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+            document.body.appendChild(confetti);
+
+            // Remove confetti after animation
+            setTimeout(() => {
+                confetti.remove();
+            }, 4000);
+        }
+
+        // Yes Button Logic
+        yesBtn.addEventListener('click', () => {
+            mainCard.innerHTML = `
+                <div class="heart">💍</div>
+                <h1>I Love You 💖</h1>
+                <p class="message">You've made me the happiest person alive, Mahi!</p>
+            `;
+            
+            // Blast confetti
+            const emojis = ['❤️', '💖', '🥰', '🎉', '💍', '✨', '🌹'];
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    createConfetti(emojis[Math.floor(Math.random() * emojis.length)]);
+                }, i * 50);
+            }
+        });
+
+        // No Button Logic - Make it run away on hover/touch
+        noBtn.addEventListener('mouseover', moveNoButton);
+        noBtn.addEventListener('touchstart', moveNoButton);
+
+        function moveNoButton(e) {
+            // Prevent default on touch to stop click
+            if(e.type === 'touchstart') e.preventDefault();
+
+            noHoverCount++;
+            
+            const x = Math.random() * (window.innerWidth - noBtn.offsetWidth);
+            const y = Math.random() * (window.innerHeight - noBtn.offsetHeight);
+
+            noBtn.style.position = 'fixed';
+            noBtn.style.left = x + 'px';
+            noBtn.style.top = y + 'px';
+
+            if (noHoverCount === 1) {
+                responseText.innerText = "Are you sure? 😢";
+            } else if (noHoverCount === 3) {
+                responseText.innerText = "Please Mahi? 🥺";
+            } else if (noHoverCount > 5) {
+                responseText.innerText = "Just click Yes! 😘";
+            }
+        }
+
+        // Just in case they manage to click No (rare with moving)
+        noBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            responseText.innerText = "Nice try! There is only Yes for us. 😉";
+            createConfetti('😜');
+        });
+    </script>
+</body>
+</html>
